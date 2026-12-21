@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ProspectPane adds a professional CRM sidebar to LinkedIn. Track leads, manage your pipeline, save message templates and set follow-up reminders — Chrome extension.">
+  <meta name="theme-color" content="#06080f">
+  <meta property="og:title" content="ProspectPane — LinkedIn CRM Sidebar">
+  <meta property="og:description" content="The professional CRM sidebar for LinkedIn. Track leads, manage your pipeline and set follow-up reminders — Chrome extension.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://prospectpane.com">
+  <title>ProspectPane — LinkedIn CRM Sidebar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --n0:#060810;--n1:#090c18;--n2:#0d1120;--n3:#121729;--n4:#182035;--n5:#1d2840;--n6:#24304e;
+      --a:#f59e0b;--al:#fbbf24;--ad:#d97706;--abg:rgba(245,158,11,.08);
+      --t0:#ebf0fa;--t1:#9baec6;--t2:#5c6e8a;--t3:#37445e;
+      --ok:#10b981;--err:#ef4444;--info:#3b82f6;
+      --bd:rgba(255,255,255,.065);--bd2:rgba(255,255,255,.11);
+      --serif:'Instrument Serif',Georgia,serif;
+      --sans:'DM Sans',system-ui,sans-serif;
+      --mono:'JetBrains Mono',monospace;
+      --ease:cubic-bezier(.4,0,.2,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--n0);color:var(--t0);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6}
+    img{max-width:100%;display:block}
+    a{color:inherit}
+    body::after{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.018;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+    @keyframes fade-up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+    @keyframes pulse{0%,100%{opacity:.28}55%{opacity:.65}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+    .anim{opacity:0}
+    .anim.vis{animation:fade-up .6s var(--ease) forwards}
+
+    /* Nav */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 clamp(18px,5vw,80px);
+      background:rgba(6,8,16,.84);backdrop-filter:blur(18px) saturate(160%);
+      border-bottom:1px solid var(--bd)}
+    .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .nav-mark{width:30px;height:30px;border-radius:7px;
+      background:linear-gradient(135deg,var(--n5),var(--n6));border:1px solid var(--bd2);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 14px rgba(245,158,11,.2);position:relative;overflow:hidden}
+    .nav-mark::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(245,158,11,.14),transparent 55%)}
+    .nav-mark-txt{font-family:var(--mono);font-size:9px;font-weight:600;color:var(--a);position:relative;z-index:1;letter-spacing:-.02em}
+    .nav-name{font-size:14px;font-weight:700;color:var(--t0);letter-spacing:-.022em}
+    .nav-links{display:flex;align-items:center;gap:22px}
+    .nav-link{font-size:13px;color:var(--t2);text-decoration:none;transition:color .12s}
+    .nav-link:hover{color:var(--t0)}
+    .nav-cta{background:var(--a);color:var(--n0);font-family:var(--sans);font-size:12.5px;font-weight:700;
+      padding:8px 18px;border-radius:6px;text-decoration:none;transition:background .12s,transform .1s;white-space:nowrap}
+    .nav-cta:hover{background:var(--al);transform:translateY(-1px)}
+
+    /* Layout */
+    .wrap{max-width:1060px;margin:0 auto;padding:0 clamp(18px,5vw,80px);position:relative;z-index:1}
+    section{padding:clamp(70px,9vw,120px) 0;position:relative;z-index:1}
+    .lbl{font-family:var(--mono);font-size:9.5px;font-weight:600;color:var(--a);
+      text-transform:uppercase;letter-spacing:.14em;margin-bottom:14px;display:block}
+    h2{font-family:var(--serif);font-size:clamp(30px,4.4vw,52px);font-weight:400;line-height:1.1;
+      letter-spacing:-.025em;color:var(--t0);margin-bottom:18px}
+    h2 em{font-style:italic;color:var(--a)}
+    .lead{font-size:16px;color:var(--t1);line-height:1.75;max-width:530px;margin-bottom:50px}
+
+    /* Hero */
+    .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;text-align:center;padding:108px 20px 68px;
+      position:relative;overflow:hidden}
+    .hero-glow{position:absolute;width:780px;height:580px;left:50%;top:36%;
+      transform:translate(-50%,-50%);pointer-events:none;
+      background:radial-gradient(ellipse,rgba(245,158,11,.065) 0%,transparent 66%);
+      animation:pulse 7s ease infinite}
+    .hero-grid{position:absolute;inset:0;pointer-events:none;
+      background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);
+      background-size:50px 50px;
+      mask-image:radial-gradient(ellipse 80% 70% at 50% 42%,black 18%,transparent 72%);
+      -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 42%,black 18%,transparent 72%)}
+    .badge{display:inline-flex;align-items:center;gap:7px;
+      background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.22);
+      border-radius:100px;padding:5px 15px;font-family:var(--mono);font-size:9.5px;font-weight:600;
+      color:var(--a);text-transform:uppercase;letter-spacing:.1em;margin-bottom:28px;
+      animation:fade-up .5s var(--ease) .1s both}
+    .badge-dot{width:5px;height:5px;border-radius:50%;background:var(--a);animation:blink 2s infinite}
+    h1{font-family:var(--serif);font-size:clamp(38px,6.2vw,80px);font-weight:400;line-height:1.06;
+      letter-spacing:-.03em;color:var(--t0);max-width:780px;margin-bottom:22px;
+      animation:fade-up .6s var(--ease) .18s both}
+    h1 em{font-style:italic;color:var(--a)}
+    .sub{font-size:clamp(14.5px,1.7vw,17px);color:var(--t1);max-width:500px;line-height:1.78;
+      margin-bottom:38px;animation:fade-up .6s var(--ease) .28s both}
+    .cta-row{display:flex;align-items:center;gap:11px;flex-wrap:wrap;justify-content:center;
+      animation:fade-up .6s var(--ease) .38s both}
+    .btn-p{background:var(--a);color:var(--n0);font-family:var(--sans);font-size:13.5px;font-weight:700;
+      padding:13px 26px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;
+      box-shadow:0 4px 24px rgba(245,158,11,.3);transition:background .12s,transform .1s,box-shadow .12s;border:none;cursor:pointer}
+    .btn-p:hover{background:var(--al);transform:translateY(-2px);box-shadow:0 8px 32px rgba(245,158,11,.4)}
+    .btn-g{background:transparent;color:var(--t1);font-family:var(--sans);font-size:13.5px;font-weight:500;
+      padding:13px 22px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;
+      border:1px solid var(--bd2);transition:all .12s}
+    .btn-g:hover{background:var(--n3);color:var(--t0)}
+    .trust{font-family:var(--mono);font-size:9.5px;color:var(--t2);display:flex;align-items:center;
+      gap:9px;flex-wrap:wrap;justify-content:center;margin-top:22px;animation:fade-up .6s var(--ease) .46s both}
+    .tsep{color:var(--t3)}
+
+    /* Mockup */
+    .mockup-wrap{margin-top:60px;position:relative;animation:fade-up .8s var(--ease) .48s both}
+    .mkglow{position:absolute;inset:-50px;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 88%,rgba(245,158,11,.09),transparent 58%)}
+    .mkframe{background:var(--n1);border:1px solid var(--bd2);border-radius:13px;overflow:hidden;
+      max-width:820px;margin:0 auto;
+      box-shadow:0 28px 70px rgba(0,0,0,.74),0 0 0 1px rgba(245,158,11,.05);animation:float 7s ease infinite}
+    .mkbar{background:var(--n2);border-bottom:1px solid var(--bd);padding:10px 15px;display:flex;align-items:center;gap:6px}
+    .mkdot{width:9px;height:9px;border-radius:50%}
+    .mkurl{flex:1;background:var(--n3);border:1px solid var(--bd);border-radius:4px;padding:4px 10px;margin:0 10px;
+      font-family:var(--mono);font-size:9.5px;color:var(--t2)}
+    .mkbody{display:flex;min-height:350px}
+    .mkli{flex:1;background:var(--n2);padding:22px}
+    .mkcard{background:var(--n3);border:1px solid var(--bd);border-radius:9px;padding:16px;max-width:310px}
+    .mkav{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--n5),var(--n6));
+      border:2px solid var(--bd2);display:flex;align-items:center;justify-content:center;
+      font-family:var(--mono);font-size:15px;font-weight:700;color:var(--a);margin-bottom:9px}
+    .mkname{font-size:14px;font-weight:700;color:var(--t0);margin-bottom:2px}
+    .mkrole{font-size:11px;color:var(--t1);margin-bottom:10px}
+    .mkbtns{display:flex;gap:6px}
+    .mkbp{background:var(--t0);color:var(--n0);padding:4px 12px;border-radius:16px;font-size:10.5px;font-weight:700}
+    .mkbm{border:1px solid var(--t0);color:var(--t0);padding:4px 12px;border-radius:16px;font-size:10.5px;font-weight:600}
+    .mksb{width:240px;flex-shrink:0;background:var(--n1);border-left:1px solid var(--bd2);display:flex;flex-direction:column}
+    .mkhdr{padding:11px 13px 9px;border-bottom:1px solid var(--bd);background:var(--n3)}
+    .mklogo{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+    .mkmark{width:19px;height:19px;border-radius:4px;background:linear-gradient(135deg,var(--n5),var(--n6));
+      border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;
+      font-family:var(--mono);font-size:6px;font-weight:700;color:var(--a)}
+    .mksname{font-size:10.5px;font-weight:700;color:var(--t0)}
+    .mkstag{font-family:var(--mono);font-size:6px;color:var(--t2);text-transform:uppercase;letter-spacing:.08em}
+    .mkbanner{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:6px;
+      padding:7px 8px;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+    .mkbdot{width:4px;height:4px;border-radius:50%;background:var(--a);flex-shrink:0;animation:blink 2s infinite}
+    .mkblbl{font-family:var(--mono);font-size:6px;color:var(--a);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+    .mkbname{font-size:9px;font-weight:700;color:var(--t0)}
+    .mkbtn{background:var(--a);color:var(--n0);border-radius:3px;font-size:7px;font-weight:700;padding:2px 6px;flex-shrink:0}
+    .mktabs{display:flex;border-bottom:1px solid var(--bd)}
+    .mktab{flex:1;padding:5px 1px 6px;text-align:center;font-family:var(--mono);font-size:6px;font-weight:700;
+      color:var(--t2);text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid transparent}
+    .mktab.on{color:var(--a);border-bottom-color:var(--a)}
+    .mkbody2{padding:9px 10px;flex:1}
+    .mkstats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+    .mkstat{background:var(--n3);border:1px solid var(--bd);border-radius:5px;padding:6px 2px;text-align:center}
+    .mksn{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--t1);line-height:1}
+    .mksn.am{color:var(--a)}
+    .mksl{font-family:var(--mono);font-size:5px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+    .mkcrd{background:var(--n3);border:1px solid var(--bd);border-radius:6px;padding:7px 8px;margin-bottom:4px}
+    .mkcrow{display:flex;align-items:center;gap:5px}
+    .mkcav{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--n5),var(--n6));
+      border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;
+      font-family:var(--mono);font-size:6px;font-weight:700;color:var(--a);flex-shrink:0}
+    .mkcname{font-size:9px;font-weight:700;color:var(--t0)}
+    .mkcrole{font-size:7px;color:var(--t2)}
+    .mkchip{display:inline-block;padding:1px 5px;border-radius:7px;font-size:6px;font-weight:700;margin-top:3px}
+
+    /* Features */
+    #features{background:var(--n1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+    .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;
+      background:var(--bd);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+    .feat{background:var(--n1);padding:32px 28px;position:relative;overflow:hidden;transition:background .18s}
+    .feat:hover{background:var(--n2)}
+    .feat::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:0;transition:opacity .28s}
+    .feat:hover::before{opacity:.45}
+    .feat-ico{width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,.07);
+      border:1px solid rgba(245,158,11,.14);display:flex;align-items:center;justify-content:center;
+      font-size:18px;margin-bottom:16px}
+    h3{font-size:15.5px;font-weight:700;color:var(--t0);margin-bottom:8px;letter-spacing:-.018em}
+    .feat p{font-size:13px;color:var(--t2);line-height:1.7}
+
+    /* Install */
+    #install{background:var(--n0)}
+    .install-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+    .steps-list{list-style:none}
+    .step-item{display:flex;gap:16px;margin-bottom:26px}
+    .step-item:last-child{margin-bottom:0}
+    .step-num{width:36px;height:36px;border-radius:50%;flex-shrink:0;border:1px solid var(--bd2);background:var(--n2);
+      display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--a)}
+    .step-body h4{font-size:14.5px;font-weight:700;color:var(--t0);margin-bottom:5px;letter-spacing:-.015em}
+    .step-body p{font-size:12.5px;color:var(--t2);line-height:1.68}
+    .step-body code{font-family:var(--mono);font-size:10.5px;color:var(--ad);background:var(--n3);
+      padding:1px 5px;border-radius:3px;border:1px solid var(--bd2)}
+    .step-conn{width:1px;height:16px;background:var(--bd2);margin:2px 0 2px 17px}
+    .dev-note{background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.16);border-radius:8px;
+      padding:13px 15px;font-size:11.5px;color:var(--t2);line-height:1.65;margin-top:26px}
+    .dev-note strong{color:var(--a)}
+    .inst-panel{background:var(--n2);border:1px solid var(--bd2);border-radius:12px;overflow:hidden;
+      box-shadow:0 14px 44px rgba(0,0,0,.4);position:sticky;top:78px}
+    .ibar{padding:13px 16px;border-bottom:1px solid var(--bd);background:var(--n3);display:flex;align-items:center;gap:7px}
+    .ibar-title{font-family:var(--mono);font-size:9.5px;color:var(--t2);flex:1;text-align:center}
+    .ibody{padding:18px}
+    .ext-row{display:flex;align-items:center;gap:11px;background:var(--n3);border:1px solid var(--bd);
+      border-radius:8px;padding:11px 13px;margin-bottom:10px}
+    .ext-ico{width:34px;height:34px;border-radius:6px;background:linear-gradient(135deg,var(--n5),var(--n6));
+      border:1px solid var(--bd2);display:flex;align-items:center;justify-content:center;
+      font-family:var(--mono);font-size:8.5px;color:var(--a);font-weight:700;flex-shrink:0;
+      box-shadow:0 0 9px rgba(245,158,11,.15)}
+    .ext-info{flex:1;min-width:0}
+    .ext-name{font-size:12.5px;font-weight:700;color:var(--t0);margin-bottom:1px}
+    .ext-meta{font-size:10px;color:var(--t2)}
+    .ext-on{width:8px;height:8px;border-radius:50%;background:var(--ok);flex-shrink:0;box-shadow:0 0 5px rgba(16,185,129,.35)}
+    .inst-note{background:var(--n3);border:1px solid var(--bd);border-radius:8px;padding:13px;font-size:11px;color:var(--t1);line-height:1.6}
+    .inst-note strong{color:var(--t0)}
+    .inst-hint{margin-top:9px;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:8.5px;color:var(--ok)}
+    .inst-hint-dot{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+    .pin-row{margin-top:10px;background:var(--n3);border:1px solid var(--bd);border-radius:8px;padding:11px;display:flex;align-items:center;gap:9px}
+    .pin-ico{font-size:16px}
+    .pin-txt{font-size:10.5px;color:var(--t1);line-height:1.55}
+
+    /* How */
+    #how{background:var(--n1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+    .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
+    .how-grid::before{content:'';position:absolute;top:18px;left:calc(16.66% + 6px);right:calc(16.66% + 6px);
+      height:1px;background:linear-gradient(90deg,transparent,var(--bd2),transparent)}
+    .how-step{padding:0 26px 0 0}
+    .how-num{width:36px;height:36px;border-radius:50%;border:1px solid var(--bd2);background:var(--n2);
+      display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11.5px;
+      font-weight:700;color:var(--a);margin-bottom:18px;position:relative;z-index:1}
+    .how-step h3{font-size:15px;margin-bottom:7px}
+    .how-step p{font-size:12.5px;color:var(--t2);line-height:1.7}
+
+    /* Pricing */
+    #pricing{background:var(--n0)}
+    .pricing-inner{max-width:720px;margin:0 auto}
+    .plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:13px}
+    .plan{background:var(--n2);border:1px solid var(--bd2);border-radius:13px;padding:30px 26px;position:relative;overflow:hidden}
+    .plan.hot{border-color:rgba(245,158,11,.3);background:linear-gradient(140deg,var(--n3),var(--n2));box-shadow:0 0 40px rgba(245,158,11,.09)}
+    .plan.hot::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--a),transparent)}
+    .plan-badge{position:absolute;top:17px;right:17px;background:var(--a);color:var(--n0);font-family:var(--mono);
+      font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:2px 8px;border-radius:20px}
+    .plan-tier{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:7px}
+    .plan-price{font-family:var(--serif);font-size:44px;font-weight:400;color:var(--t0);line-height:1;letter-spacing:-.03em;margin-bottom:4px}
+    .plan-price sup{font-size:19px;vertical-align:top;margin-top:9px;margin-right:1px;font-family:var(--sans)}
+    .plan-period{font-family:var(--mono);font-size:9.5px;color:var(--t2);margin-bottom:24px}
+    .plan-feats{list-style:none;margin-bottom:24px}
+    .plan-feats li{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--t1);padding:6px 0;border-bottom:1px solid var(--bd)}
+    .plan-feats li:last-child{border-bottom:none}
+    .pok{color:var(--ok);font-size:11px;flex-shrink:0;margin-top:2px}
+    .pno{color:var(--t3);font-size:11px;flex-shrink:0;margin-top:2px}
+    .plan-cta{display:block;text-align:center;text-decoration:none;font-family:var(--sans);font-size:12.5px;font-weight:700;padding:11px;border-radius:7px;transition:all .12s}
+    .cta-a{background:var(--a);color:var(--n0);box-shadow:0 3px 18px rgba(245,158,11,.25)}
+    .cta-a:hover{background:var(--al);transform:translateY(-1px)}
+    .cta-gh{background:var(--n3);color:var(--t1);border:1px solid var(--bd2)}
+    .cta-gh:hover{background:var(--n4);color:var(--t0)}
+
+    /* Compliance */
+    #compliance{background:var(--n1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+    .comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}
+    .comp-item{background:var(--n2);border:1px solid var(--bd);border-radius:10px;padding:20px 18px}
+    .comp-ico{font-size:18px;margin-bottom:8px}
+    .comp-title{font-size:13px;font-weight:700;color:var(--t0);margin-bottom:5px}
+    .comp-desc{font-size:11.5px;color:var(--t2);line-height:1.62}
+
+    /* FAQ */
+    #faq{background:var(--n0)}
+    .faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .faq-item{background:var(--n2);border:1px solid var(--bd);border-radius:10px;padding:20px 18px}
+    .faq-q{font-size:13.5px;font-weight:700;color:var(--t0);margin-bottom:8px;line-height:1.4}
+    .faq-a{font-size:12px;color:var(--t2);line-height:1.72}
+    .faq-a a{color:var(--a);text-decoration:none}
+    .faq-a code{font-family:var(--mono);font-size:10px;color:var(--ad);background:var(--n3);padding:1px 4px;border-radius:3px}
+
+    /* Final CTA */
+    #cta{background:var(--n0);text-align:center;padding:clamp(88px,11vw,148px) 20px;position:relative;overflow:hidden}
+    #cta::before{content:'';position:absolute;width:680px;height:680px;border-radius:50%;left:50%;top:50%;
+      transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(245,158,11,.055),transparent 64%);pointer-events:none}
+    #cta h2{margin-bottom:13px}
+    #cta p{font-size:16px;color:var(--t1);max-width:450px;margin:0 auto 38px}
+
+    /* Footer */
+    footer{background:var(--n0);border-top:1px solid var(--bd);padding:26px clamp(18px,5vw,80px);
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;position:relative;z-index:1}
+    .foot-l{font-family:var(--mono);font-size:9.5px;color:var(--t3)}
+    .foot-links{display:flex;gap:16px}
+    .foot-links a{font-family:var(--mono);font-size:9.5px;color:var(--t2);text-decoration:none;transition:color .12s}
+    .foot-links a:hover{color:var(--a)}
+
+    @media(max-width:768px){
+      .mksb{display:none}
+      .faq-grid,.how-grid,.install-grid{grid-template-columns:1fr}
+      .how-grid::before{display:none}
+      .how-step{padding:0 0 22px}
+      .inst-panel{display:none}
+      nav .nav-links .nav-link{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+      .anim{opacity:1!important}
+    }
+  </style>
+</head>
+<body>
+
+<nav aria-label="Main navigation">
+  <a href="/" class="nav-logo" aria-label="ProspectPane home">
+    <div class="nav-mark" aria-hidden="true"><span class="nav-mark-txt">PP</span></div>
+    <span class="nav-name">ProspectPane</span>
+  </a>
+  <div class="nav-links">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#install"  class="nav-link">Install</a>
+    <a href="#pricing"  class="nav-link">Pricing</a>
+    <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="nav-cta" target="_blank" rel="noopener">Add to Chrome →</a>
+  </div>
+</nav>
+
+<section class="hero" aria-label="Hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="badge"><div class="badge-dot" aria-hidden="true"></div>Chrome Extension · v1.4.2</div>
+  <h1>Your <em>LinkedIn pipeline,</em><br>finally under control</h1>
+  <p class="sub">ProspectPane adds a full CRM sidebar to LinkedIn. Track leads, manage your pipeline, save outreach templates and set follow-up alerts — without leaving the page.</p>
+  <div class="cta-row">
+    <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="btn-p" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add to Chrome
+    </a>
+    <a href="#install" class="btn-g">How to install ↓</a>
+  </div>
+  <p class="trust">
+    <span>✓ No LinkedIn automation</span><span class="tsep">·</span>
+    <span>✓ All data stored locally</span><span class="tsep">·</span>
+    <span>✓ LinkedIn ToS compliant</span><span class="tsep">·</span>
+    <span>✓ Starter plan included</span>
+  </p>
+  <div class="mockup-wrap" aria-hidden="true" role="img" aria-label="ProspectPane CRM sidebar inside LinkedIn">
+    <div class="mkglow"></div>
+    <div class="mkframe">
+      <div class="mkbar">
+        <div class="mkdot" style="background:#ef4444"></div>
+        <div class="mkdot" style="background:#f59e0b"></div>
+        <div class="mkdot" style="background:#10b981"></div>
+        <div class="mkurl">linkedin.com/in/sarah-chen-vp</div>
+      </div>
+      <div class="mkbody">
+        <div class="mkli">
+          <div class="mkcard">
+            <div class="mkav">SC</div>
+            <div class="mkname">Sarah Chen</div>
+            <div class="mkrole">VP of Engineering · Acme Corp</div>
+            <div class="mkbtns"><div class="mkbp">Connect</div><div class="mkbm">Message</div></div>
+          </div>
+        </div>
+        <div class="mksb">
+          <div class="mkhdr">
+            <div class="mklogo">
+              <div class="mkmark">PP</div>
+              <div><div class="mksname">ProspectPane</div><div class="mkstag">LinkedIn CRM</div></div>
+            </div>
+            <div class="mkbanner">
+              <div class="mkbdot"></div>
+              <div style="flex:1"><div class="mkblbl">Profile detected</div><div class="mkbname">Sarah Chen</div></div>
+              <div class="mkbtn">+ Add</div>
+            </div>
+            <div class="mktabs">
+              <div class="mktab on">CRM</div>
+              <div class="mktab">Alerts</div>
+              <div class="mktab">Templates</div>
+              <div class="mktab">Pipeline</div>
+              <div class="mktab">Setup</div>
+            </div>
+          </div>
+          <div class="mkbody2">
+            <div class="mkstats">
+              <div class="mkstat"><div class="mksn">24</div><div class="mksl">Contacts</div></div>
+              <div class="mkstat"><div class="mksn am">6</div><div class="mksl">Hot</div></div>
+              <div class="mkstat"><div class="mksn">3</div><div class="mksl">Alerts</div></div>
+            </div>
+            <div class="mkcrd">
+              <div class="mkcrow"><div class="mkcav">JD</div>
+                <div><div class="mkcname">James Dixon</div><div class="mkcrole">CTO · TechStart</div></div>
+              </div>
+              <div class="mkchip" style="background:rgba(245,158,11,.12);color:#f59e0b">● Hot Lead</div>
+            </div>
+            <div class="mkcrd">
+              <div class="mkcrow"><div class="mkcav">ML</div>
+                <div><div class="mkcname">Maria López</div><div class="mkcrole">Head of Sales · FinCo</div></div>
+              </div>
+              <div class="mkchip" style="background:rgba(59,130,246,.12);color:#3b82f6">● Follow Up</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="feat-h">
+  <div class="wrap">
+    <span class="lbl anim">Features</span>
+    <h2 id="feat-h" class="anim" style="animation-delay:.08s">Everything your LinkedIn<br><em>outreach needs</em></h2>
+    <p class="lead anim" style="animation-delay:.13s">Built for sales reps, recruiters and founders who live on LinkedIn. No bloat, no automation — just the tools that move deals forward.</p>
+    <div class="feat-grid">
+      <div class="feat anim">
+        <div class="feat-ico" aria-hidden="true">◈</div>
+        <h3>Smart Contact CRM</h3>
+        <p>Visit any LinkedIn profile and ProspectPane reads the visible name, title and company. One click saves the contact. Sort contacts by newest, A–Z or pipeline stage. Last-updated timestamps on every card.</p>
+      </div>
+      <div class="feat anim" style="animation-delay:.05s">
+        <div class="feat-ico" aria-hidden="true">🔔</div>
+        <h3>Follow-up Alerts</h3>
+        <p>Reminders grouped into Overdue, Today and Upcoming so you always know what's urgent. Overdue badges turn red. Snooze 1 day or 1 week. Click any reminder to go straight to that contact.</p>
+      </div>
+      <div class="feat anim" style="animation-delay:.1s">
+        <div class="feat-ico" aria-hidden="true">✉</div>
+        <h3>Message Templates</h3>
+        <p>Write once, reuse forever. Variables like {firstName}, {company} and {title} auto-fill from the open contact. Copy to clipboard in one click, paste straight into LinkedIn messaging.</p>
+      </div>
+      <div class="feat anim" style="animation-delay:.05s">
+        <div class="feat-ico" aria-hidden="true">▐</div>
+        <h3>Pipeline Visualiser</h3>
+        <p>Seven customisable stages from New Lead to Closed Won. A colour funnel shows where deals are concentrated. Unassigned contacts have their own section so nothing slips.</p>
+      </div>
+      <div class="feat anim" style="animation-delay:.1s">
+        <div class="feat-ico" aria-hidden="true">◎</div>
+        <h3>Labels & Filtering</h3>
+        <p>Colour-coded labels — Hot Lead, Follow Up, Qualified and more. Filter your contact list instantly. Create custom labels with a 10-colour palette from the Setup tab.</p>
+      </div>
+      <div class="feat anim" style="animation-delay:.15s">
+        <div class="feat-ico" aria-hidden="true">🔒</div>
+        <h3>Private by Design</h3>
+        <p>Every byte stays in Chrome's local storage — your device, your browser, nowhere else. Zero servers, zero tracking. Export to JSON any time, re-import on any machine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install" aria-labelledby="install-h">
+  <div class="wrap">
+    <span class="lbl anim">Installation</span>
+    <h2 id="install-h" class="anim" style="animation-delay:.08s">Up and running in<br><em>under 60 seconds</em></h2>
+    <div class="install-grid">
+      <div>
+        <ol class="steps-list">
+          <li class="step-item anim" style="animation-delay:.1s">
+            <div class="step-num" aria-hidden="true">1</div>
+            <div class="step-body">
+              <h4>Open the Chrome Web Store</h4>
+              <p>Search for <strong>ProspectPane</strong> or click the <em>Add to Chrome</em> button on this page. You'll land directly on the extension listing.</p>
+            </div>
+          </li>
+          <div class="step-conn" aria-hidden="true"></div>
+          <li class="step-item anim" style="animation-delay:.15s">
+            <div class="step-num" aria-hidden="true">2</div>
+            <div class="step-body">
+              <h4>Click "Add to Chrome"</h4>
+              <p>Chrome asks to confirm permissions. ProspectPane only needs access to <code>linkedin.com</code> — no other sites, no browsing history.</p>
+            </div>
+          </li>
+          <div class="step-conn" aria-hidden="true"></div>
+          <li class="step-item anim" style="animation-delay:.2s">
+            <div class="step-num" aria-hidden="true">3</div>
+            <div class="step-body">
+              <h4>Pin it to your toolbar</h4>
+              <p>Click the puzzle icon <strong>⊞</strong> in Chrome's toolbar, find ProspectPane and click the pin. The amber PP badge will appear for quick access.</p>
+            </div>
+          </li>
+          <div class="step-conn" aria-hidden="true"></div>
+          <li class="step-item anim" style="animation-delay:.25s">
+            <div class="step-num" aria-hidden="true">4</div>
+            <div class="step-body">
+              <h4>Go to any LinkedIn profile</h4>
+              <p>An amber tab appears on the right edge of the page. Click it — the sidebar slides in. The banner auto-detects the person. Hit <strong>+ Add</strong> to save them instantly.</p>
+            </div>
+          </li>
+          <div class="step-conn" aria-hidden="true"></div>
+          <li class="step-item anim" style="animation-delay:.3s">
+            <div class="step-num" aria-hidden="true">5</div>
+            <div class="step-body">
+              <h4>Personalise in Setup</h4>
+              <p>Open the <strong>Setup</strong> tab in the sidebar. Enter your name (used as <code>{myName}</code> in templates), customise stages, manage labels and toggle notifications.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="dev-note anim" style="animation-delay:.34s">
+          <strong>Installing manually (sideload)?</strong><br>
+          Download the ZIP → unzip → go to <code>chrome://extensions</code> → enable Developer Mode → click <strong>Load unpacked</strong> → select the <code>pp_build</code> folder.
+        </div>
+      </div>
+      <div>
+        <div class="inst-panel anim" style="animation-delay:.18s">
+          <div class="ibar">
+            <div class="mkdot" style="background:#ef4444"></div>
+            <div class="mkdot" style="background:#f59e0b"></div>
+            <div class="mkdot" style="background:#10b981"></div>
+            <div class="ibar-title">chrome://extensions</div>
+          </div>
+          <div class="ibody">
+            <div style="font-family:var(--mono);font-size:8.5px;color:var(--t2);margin-bottom:11px;text-transform:uppercase;letter-spacing:.08em">Installed Extensions</div>
+            <div class="ext-row">
+              <div class="ext-ico">PP</div>
+              <div class="ext-info">
+                <div class="ext-name">ProspectPane – LinkedIn CRM</div>
+                <div class="ext-meta">v1.2.0 · linkedin.com only</div>
+              </div>
+              <div class="ext-on"></div>
+            </div>
+            <div class="inst-note">
+              <strong>ProspectPane is active</strong><br>
+              Navigate to any LinkedIn profile and click the amber tab on the right edge to open your CRM sidebar.
+              <div class="inst-hint"><div class="inst-hint-dot"></div>Running on linkedin.com</div>
+            </div>
+            <div class="pin-row">
+              <div class="pin-ico">📌</div>
+              <div class="pin-txt">Pin ProspectPane to your toolbar for one-click access from anywhere on LinkedIn.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <span class="lbl anim">Workflow</span>
+    <h2 id="how-h" class="anim" style="animation-delay:.08s">From cold profile to<br><em>warm relationship</em></h2>
+    <div class="how-grid">
+      <div class="how-step anim" style="animation-delay:.1s">
+        <div class="how-num" aria-hidden="true">01</div>
+        <h3>Find the profile</h3>
+        <p>Navigate to any LinkedIn profile. The amber tab appears on the right edge of every page. Click it to open your CRM. Press <kbd style="font-family:monospace;font-size:10px;background:var(--n3);padding:1px 5px;border-radius:3px;border:1px solid var(--bd2)">/</kbd> to jump straight to search.</p>
+      </div>
+      <div class="how-step anim" style="animation-delay:.16s">
+        <div class="how-num" aria-hidden="true">02</div>
+        <h3>Save the contact</h3>
+        <p>The banner reads the visible name, title and company from the page. Click <strong>+ Add</strong>, review the pre-filled form, add a note or pipeline stage, and save. Duplicates are detected automatically.</p>
+      </div>
+      <div class="how-step anim" style="animation-delay:.22s">
+        <div class="how-num" aria-hidden="true">03</div>
+        <h3>Follow up on time</h3>
+        <p>Set a reminder from any contact's detail view or the Alerts tab. Overdue alerts turn red so you can't miss them. Copy a template — variables fill automatically — and paste into LinkedIn messaging.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="pricing-h">
+  <div class="wrap">
+    <span class="lbl anim" style="text-align:center;display:block">Pricing</span>
+    <h2 id="pricing-h" class="anim" style="text-align:center;animation-delay:.08s">Simple, <em>honest</em> pricing</h2>
+    <p class="lead anim" style="text-align:center;margin:0 auto 44px;animation-delay:.13s">Start on the Starter plan. Upgrade when you're ready to scale.</p>
+    <div class="pricing-inner">
+      <div class="plan-grid">
+        <div class="plan anim">
+          <div class="plan-tier">Starter</div>
+          <div class="plan-price"><sup>£</sup>0</div>
+          <div class="plan-period">no card needed</div>
+          <ul class="plan-feats">
+            <li><span class="pok">✓</span> Up to 25 contacts</li>
+            <li><span class="pok">✓</span> 5 message templates</li>
+            <li><span class="pok">✓</span> Reminders &amp; alerts</li>
+            <li><span class="pok">✓</span> Pipeline tracking</li>
+            <li><span class="pno">–</span> <span style="color:var(--t3)">Unlimited contacts</span></li>
+            <li><span class="pno">–</span> <span style="color:var(--t3)">Data export</span></li>
+          </ul>
+          <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="plan-cta cta-gh" target="_blank" rel="noopener">Add to Chrome</a>
+        </div>
+        <div class="plan hot anim" style="animation-delay:.09s">
+          <div class="plan-badge">Save 38%</div>
+          <div class="plan-tier">Pro Yearly</div>
+          <div class="plan-price"><sup>£</sup>59</div>
+          <div class="plan-period">per year · about £4.92/mo</div>
+          <ul class="plan-feats">
+            <li><span class="pok">✓</span> <strong>Unlimited contacts</strong></li>
+            <li><span class="pok">✓</span> <strong>Unlimited templates</strong></li>
+            <li><span class="pok">✓</span> Data export</li>
+            <li><span class="pok">✓</span> Priority support</li>
+          </ul>
+          <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="plan-cta cta-a" target="_blank" rel="noopener">Get Pro Yearly</a>
+        </div>
+        <div class="plan anim" style="animation-delay:.14s">
+          <div class="plan-tier">Pro Monthly</div>
+          <div class="plan-price"><sup>£</sup>7<span style="font-size:21px;font-family:var(--sans)">.99</span></div>
+          <div class="plan-period">per month · cancel anytime</div>
+          <ul class="plan-feats">
+            <li><span class="pok">✓</span> Everything in Pro Yearly</li>
+            <li><span class="pok">✓</span> Cancel anytime</li>
+          </ul>
+          <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="plan-cta cta-gh" target="_blank" rel="noopener">Get Pro Monthly</a>
+        </div>
+        <div class="plan anim" style="animation-delay:.19s">
+          <div class="plan-tier">Pro Lifetime</div>
+          <div class="plan-price"><sup>£</sup>119</div>
+          <div class="plan-period">one-time payment</div>
+          <ul class="plan-feats">
+            <li><span class="pok">✓</span> Everything in Pro</li>
+            <li><span class="pok">✓</span> Pay once, use forever</li>
+          </ul>
+          <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="plan-cta cta-gh" target="_blank" rel="noopener">Get Lifetime</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="compliance" aria-labelledby="comp-h">
+  <div class="wrap">
+    <span class="lbl anim">Trust &amp; compliance</span>
+    <h2 id="comp-h" class="anim" style="animation-delay:.08s">Built with <em>integrity</em></h2>
+    <div class="comp-grid">
+      <div class="comp-item anim">
+        <div class="comp-ico">🚫</div>
+        <div class="comp-title">Zero Automation</div>
+        <div class="comp-desc">ProspectPane never clicks, scrolls or sends messages. You are always fully in control of every action.</div>
+      </div>
+      <div class="comp-item anim" style="animation-delay:.06s">
+        <div class="comp-ico">📦</div>
+        <div class="comp-title">Local Storage Only</div>
+        <div class="comp-desc">All contacts live in your browser. Nothing is sent to external servers. We literally cannot see your data.</div>
+      </div>
+      <div class="comp-item anim" style="animation-delay:.12s">
+        <div class="comp-ico">✅</div>
+        <div class="comp-title">LinkedIn ToS Compliant</div>
+        <div class="comp-desc">We only read publicly visible page content — exactly like copy-pasting text manually. No API abuse, no bots.</div>
+      </div>
+      <div class="comp-item anim" style="animation-delay:.18s">
+        <div class="comp-ico">♿</div>
+        <div class="comp-title">Accessible by Default</div>
+        <div class="comp-desc">Full keyboard navigation, ARIA roles, focus management and screen-reader announcements throughout.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <span class="lbl anim">FAQ</span>
+    <h2 id="faq-h" class="anim" style="animation-delay:.08s">Common <em>questions</em></h2>
+    <div class="faq-grid">
+      <div class="faq-item anim">
+        <div class="faq-q">Will this get my LinkedIn account restricted?</div>
+        <div class="faq-a">No. ProspectPane only reads content that's visible on your screen — exactly like copy-pasting manually. Zero automation, no messages sent, no LinkedIn API usage.</div>
+      </div>
+      <div class="faq-item anim" style="animation-delay:.06s">
+        <div class="faq-q">Where is my data stored?</div>
+        <div class="faq-a">Entirely on your device in Chrome's <code>localStorage</code>. We run no servers. Export everything via <strong>Setup → Data → Export</strong> at any time.</div>
+      </div>
+      <div class="faq-item anim" style="animation-delay:.12s">
+        <div class="faq-q">Does it work on Firefox, Edge or Brave?</div>
+        <div class="faq-a">Chrome and Chromium-based browsers (Edge, Brave, Arc, Opera) are fully supported. Firefox and Safari are on the roadmap.</div>
+      </div>
+      <div class="faq-item anim" style="animation-delay:.18s">
+        <div class="faq-q">Can I back up and restore my contacts?</div>
+        <div class="faq-a">Yes. <strong>Setup → Data → Export JSON</strong> gives you a full backup. Re-import the same file on any machine via the Import button.</div>
+      </div>
+      <div class="faq-item anim" style="animation-delay:.06s">
+        <div class="faq-q">How do I cancel Pro?</div>
+        <div class="faq-a">Cancel any time from Chrome Web Store → Manage subscriptions. No forms, no emails. Your data stays intact after cancellation.</div>
+      </div>
+      <div class="faq-item anim" style="animation-delay:.12s">
+        <div class="faq-q">Do I need LinkedIn Premium?</div>
+        <div class="faq-a">No. ProspectPane works with any LinkedIn account — free or Premium — because it reads the page you're already viewing, not a special API.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta" aria-labelledby="cta-h">
+  <div class="wrap">
+    <span class="lbl anim" style="display:block;text-align:center">Get started today</span>
+    <h2 id="cta-h" class="anim" style="animation-delay:.08s;text-align:center">Stop letting leads<br><em>slip through the cracks</em></h2>
+    <p class="anim" style="animation-delay:.13s">Install ProspectPane in 30 seconds and start turning LinkedIn relationships into real revenue.</p>
+    <div class="anim" style="animation-delay:.18s;display:flex;justify-content:center">
+      <a href="https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb" class="btn-p" target="_blank" rel="noopener">Add to Chrome →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-l">© 2026 ProspectPane · All rights reserved</div>
+  <nav class="foot-links" aria-label="Footer navigation">
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#pricing">Pricing</a>
+    <a href="mailto:hello@prospectpane.com">Contact</a>
+    <a href="/privacy">Privacy Policy</a>
+  </nav>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(
+    es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }),
+    { threshold: 0.1 }
+  );
+  document.querySelectorAll('.anim').forEach(el => io.observe(el));
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    });
+  });
+</script>
+</body>
+</html>

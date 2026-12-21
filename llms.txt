@@ -1,0 +1,33 @@
+# ProspectPane – LinkedIn CRM
+
+> ProspectPane is a Chrome extension that adds a CRM sidebar to LinkedIn. Users save contacts from profiles they are viewing, track a sales pipeline, keep outreach message templates and set follow-up reminders. Everything is stored on the user's own device.
+
+## What it does
+- Saves a lead from the LinkedIn profile you are viewing, only when you click Add
+- Tracks contacts through customisable pipeline stages (New Lead to Closed Won)
+- Stores reusable outreach templates with variables such as {firstName} and {company}
+- Sets follow-up reminders with desktop notifications
+- Organises contacts with colour-coded labels, search and filters
+- Exports your data to a file (Pro)
+
+## What it does not do
+- No automation: it never clicks, scrolls, connects, messages or scrapes in bulk
+- No account, no analytics, no tracking, no ads
+- No contact data is sent to any server; data lives in chrome.storage.local
+
+## Plans (GBP)
+- Starter: £0, up to 25 contacts and 5 templates, reminders and pipeline included
+- Pro Monthly: £7.99 per month
+- Pro Yearly: £59 per year (about £4.92 per month, saves 38%)
+- Pro Lifetime: £119 one-time
+Payments are handled by ExtensionPay (Stripe). The developer never sees card details.
+
+## Technical
+- Manifest V3, Shadow DOM sidebar, host access limited to linkedin.com and extensionpay.com
+- Current version: 1.4.2
+
+## Links
+- Website: https://prospectpane.com
+- Chrome Web Store: https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb
+- Privacy policy: https://prospectpane.com/privacy
+- Support: hello@prospectpane.com
