@@ -41,7 +41,7 @@
     .anim.vis{animation:fade-up .6s var(--ease) forwards}
 
     /* Nav */
-    nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;
+    .top-nav{position:fixed;top:0;left:0;right:0;z-index:200;height:60px;
       display:flex;align-items:center;justify-content:space-between;
       padding:0 clamp(18px,5vw,80px);
       background:rgba(6,8,16,.84);backdrop-filter:blur(18px) saturate(160%);
@@ -283,7 +283,7 @@
     footer{background:var(--n0);border-top:1px solid var(--bd);padding:26px clamp(18px,5vw,80px);
       display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;position:relative;z-index:1}
     .foot-l{font-family:var(--mono);font-size:9.5px;color:var(--t3)}
-    .foot-links{display:flex;gap:16px}
+    .foot-links{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
     .foot-links a{font-family:var(--mono);font-size:9.5px;color:var(--t2);text-decoration:none;transition:color .12s}
     .foot-links a:hover{color:var(--a)}
 
@@ -293,7 +293,7 @@
       .how-grid::before{display:none}
       .how-step{padding:0 0 22px}
       .inst-panel{display:none}
-      nav .nav-links .nav-link{display:none}
+      .top-nav .nav-links .nav-link{display:none}
     }
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
@@ -303,7 +303,7 @@
 </head>
 <body>
 
-<nav aria-label="Main navigation">
+<nav class="top-nav" aria-label="Main navigation">
   <a href="./" class="nav-logo" aria-label="ProspectPane home">
     <div class="nav-mark" aria-hidden="true"><span class="nav-mark-txt">PP</span></div>
     <span class="nav-name">ProspectPane</span>
