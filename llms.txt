@@ -27,7 +27,7 @@ Payments are handled by ExtensionPay (Stripe). The developer never sees card det
 - Current version: 1.4.2
 
 ## Links
-- Website: https://prospectpane.com
+- Website: https://darkmessiah0071.github.io/prospectpane/
 - Chrome Web Store: https://chromewebstore.google.com/detail/prospectpane-linkedin-crm/mlkfakifllnolibhjnodaggjpnmjhojb
-- Privacy policy: https://prospectpane.com/privacy
+- Privacy policy: https://darkmessiah0071.github.io/prospectpane/privacy.html
 - Support: hello@prospectpane.com

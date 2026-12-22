@@ -26,4 +26,4 @@ Allow: /
 User-agent: cohere-ai
 Allow: /
 
-Sitemap: https://prospectpane.com/sitemap.xml
+Sitemap: https://darkmessiah0071.github.io/prospectpane/sitemap.xml
