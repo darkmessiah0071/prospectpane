@@ -2,4 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://darkmessiah0071.github.io/prospectpane/</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
   <url><loc>https://darkmessiah0071.github.io/prospectpane/privacy.html</loc><lastmod>2026-12-10</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url>
+    <loc>https://darkmessiah0071.github.io/prospectpane/terms.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <priority>0.5</priority>
+  </url>
 </urlset>
